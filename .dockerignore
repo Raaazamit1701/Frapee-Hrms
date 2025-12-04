@@ -1,0 +1,69 @@
+# Git files
+.git
+.gitignore
+.gitattributes
+.gitmodules
+.github
+
+# Node modules (will be installed in container)
+**/node_modules
+node_modules
+
+# Python cache
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info
+dist
+build
+
+# Environment files
+.env
+.venv
+env/
+venv/
+
+# IDE files
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Docker files
+docker-compose.yml
+Dockerfile
+.dockerignore
+
+# Documentation
+*.md
+!README.md
+
+# Test files
+tests/
+test/
+*.test.js
+*.spec.js
+
+# Build artifacts
+sites/assets
+sites/*.db
+sites/*.db-journal
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+

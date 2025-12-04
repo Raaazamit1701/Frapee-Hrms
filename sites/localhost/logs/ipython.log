@@ -1,0 +1,161 @@
+2025-11-28 14:46:47,665 INFO ipython === bench console session ===
+2025-11-28 14:46:47,665 INFO ipython === session end ===
+2025-11-28 14:47:33,971 INFO ipython === bench console session ===
+2025-11-28 14:47:33,972 INFO ipython import frappe
+2025-11-28 14:47:33,972 INFO ipython doc = frappe.get_doc('Desktop Icon', 'Subcontracting')
+2025-11-28 14:47:33,972 INFO ipython doc.label = 'AMIT'
+2025-11-28 14:47:33,973 INFO ipython doc.save()
+2025-11-28 14:47:33,973 INFO ipython frappe.db.commit()
+2025-11-28 14:47:33,973 INFO ipython === session end ===
+2025-11-28 14:55:58,083 INFO ipython === bench console session ===
+2025-11-28 14:55:58,084 INFO ipython import frappe
+2025-11-28 14:55:58,084 INFO ipython doc = frappe.get_doc('Desktop Icon', 'Subcontracting')
+2025-11-28 14:55:58,084 INFO ipython doc.label = 'amit Subcontarcting'
+2025-11-28 14:55:58,084 INFO ipython doc.save()
+2025-11-28 14:55:58,084 INFO ipython frappe.db.commit()
+2025-11-28 14:55:58,084 INFO ipython === session end ===
+2025-11-28 14:59:24,106 INFO ipython === bench console session ===
+2025-11-28 14:59:24,106 INFO ipython import frappe
+2025-11-28 14:59:24,106 INFO ipython doc = frappe.get_doc('Desktop Icon', 'Subcontracting')
+2025-11-28 14:59:24,107 INFO ipython doc.label = 'Subcontracting'
+2025-11-28 14:59:24,107 INFO ipython doc.name = 'Subcontracting'
+2025-11-28 14:59:24,107 INFO ipython doc.save()
+2025-11-28 14:59:24,107 INFO ipython frappe.db.commit()
+2025-11-28 14:59:24,108 INFO ipython === session end ===
+2025-11-28 16:26:52,983 INFO ipython === bench console session ===
+2025-11-28 16:26:52,984 INFO ipython import frappe
+2025-11-28 16:26:52,984 INFO ipython doc = frappe.get_doc('Desktop Icon', 'Amit HR')
+2025-11-28 16:26:52,984 INFO ipython doc.label = 'Amit HR'
+2025-11-28 16:26:52,984 INFO ipython doc.name = 'Amit HR'
+2025-11-28 16:26:52,984 INFO ipython doc.link = '/app/overview'
+2025-11-28 16:26:52,984 INFO ipython doc.link_type = 'External'
+2025-11-28 16:26:52,984 INFO ipython doc.icon_type = 'App'
+2025-11-28 16:26:52,985 INFO ipython doc.logo_url = '/assets/hrms/images/frappe-hr-logo.svg'
+2025-11-28 16:26:52,985 INFO ipython doc.save()
+2025-11-28 16:26:52,985 INFO ipython frappe.db.commit()
+2025-11-28 16:26:52,985 INFO ipython print('Updated Desktop Icon: Amit HR')
+2025-11-28 16:26:52,985 INFO ipython === session end ===
+2025-11-28 16:27:30,799 INFO ipython === bench console session ===
+2025-11-28 16:27:30,800 INFO ipython import frappe
+2025-11-28 16:27:30,800 INFO ipython icons = frappe.get_all('Desktop Icon', filters={'app': 'hrms'}, fields=['name', 'label'])
+2025-11-28 16:27:30,800 INFO ipython === session end ===
+2025-11-28 16:28:14,161 INFO ipython === bench console session ===
+2025-11-28 16:28:14,161 INFO ipython import frappe
+2025-11-28 16:28:14,161 INFO ipython import json
+2025-11-28 16:28:14,162 INFO ipython # Read the JSON file
+2025-11-28 16:28:14,162 INFO ipython with open('apps/hrms/hrms/desktop_icon/frappe_hr.json', 'r') as f:
+    data = json.load(f)
+2025-11-28 16:28:14,162 INFO ipython # Try to get existing doc or create new
+2025-11-28 16:28:14,162 INFO ipython name = data.get('name')
+2025-11-28 16:28:14,162 INFO ipython try:
+    doc = frappe.get_doc('Desktop Icon', name)
+    print(f'Found existing: {name}')
+except frappe.DoesNotExistError:
+    # Try to find by label
+    existing = frappe.db.get_value('Desktop Icon', {'label': data.get('label'), 'app': 'hrms'}, 'name')
+    if existing:
+        name = existing
+        doc = frappe.get_doc('Desktop Icon', name)
+        print(f'Found by label: {name}')
+    else:
+        # Create new
+        doc = frappe.new_doc('Desktop Icon')
+        print(f'Creating new: {name}')
+2025-11-28 16:28:14,162 INFO ipython # Update all fields from JSON
+2025-11-28 16:28:14,162 INFO ipython doc.update(data)
+2025-11-28 16:28:14,162 INFO ipython doc.save()
+2025-11-28 16:28:14,162 INFO ipython frappe.db.commit()
+2025-11-28 16:28:14,162 INFO ipython print(f'Successfully updated Desktop Icon: {doc.name}')
+2025-11-28 16:28:14,162 INFO ipython === session end ===
+2025-11-28 16:28:34,891 INFO ipython === bench console session ===
+2025-11-28 16:28:34,892 INFO ipython import frappe
+2025-11-28 16:28:34,892 INFO ipython import os
+2025-11-28 16:28:34,892 INFO ipython # Get the full path
+2025-11-28 16:28:34,892 INFO ipython base_path = frappe.get_app_path('hrms')
+2025-11-28 16:28:34,892 INFO ipython file_path = os.path.join(base_path, 'hrms', 'desktop_icon', 'frappe_hr.json')
+2025-11-28 16:28:34,892 INFO ipython # Import the file
+2025-11-28 16:28:34,892 INFO ipython frappe.reload_doc('hrms', 'desktop_icon', 'frappe_hr', force=True)
+2025-11-28 16:28:34,892 INFO ipython print('Successfully imported frappe_hr.json')
+2025-11-28 16:28:34,892 INFO ipython === session end ===
+2025-11-28 16:28:52,395 INFO ipython === bench console session ===
+2025-11-28 16:28:52,395 INFO ipython import frappe
+2025-11-28 16:28:52,395 INFO ipython import json
+2025-11-28 16:28:52,395 INFO ipython # Find the desktop icon by app and label
+2025-11-28 16:28:52,395 INFO ipython name = frappe.db.get_value('Desktop Icon', {'app': 'hrms', 'label': 'Amit HR'}, 'name')
+2025-11-28 16:28:52,395 INFO ipython if not name:
+    # Try to find by logo_url
+    name = frappe.db.get_value('Desktop Icon', {'app': 'hrms', 'logo_url': '/assets/hrms/images/frappe-hr-logo.svg'}, 'name')
+2025-11-28 16:28:52,395 INFO ipython === session end ===
+2025-11-28 16:43:09,279 INFO ipython === bench console session ===
+2025-11-28 16:43:09,280 INFO ipython import frappe
+2025-11-28 16:43:09,280 INFO ipython # Find and delete 'Amit HR' desktop icon if it exists
+2025-11-28 16:43:09,280 INFO ipython name = frappe.db.get_value('Desktop Icon', {'label': 'Amit HR'}, 'name')
+2025-11-28 16:43:09,281 INFO ipython if not name:
+    name = frappe.db.get_value('Desktop Icon', {'name': 'Amit HR'}, 'name')
+2025-11-28 16:43:09,281 INFO ipython if name:
+    frappe.delete_doc('Desktop Icon', name, force=1)
+    frappe.db.commit()
+    print(f'Deleted: {name}')
+else:
+    print('Amit HR desktop icon not found')
+2025-11-28 16:43:09,281 INFO ipython # Update frappe_hr to ensure it's HRMS
+2025-11-28 16:43:09,281 INFO ipython doc = frappe.get_doc('Desktop Icon', 'HRMS')
+2025-11-28 16:43:09,281 INFO ipython doc.label = 'HRMS'
+2025-11-28 16:43:09,281 INFO ipython doc.name = 'HRMS'
+2025-11-28 16:43:09,281 INFO ipython doc.save()
+2025-11-28 16:43:09,281 INFO ipython frappe.db.commit()
+2025-11-28 16:43:09,281 INFO ipython print(f'Updated: {doc.name}')
+2025-11-28 16:43:09,282 INFO ipython === session end ===
+2025-11-28 16:43:54,050 INFO ipython === bench console session ===
+2025-11-28 16:43:54,050 INFO ipython import frappe
+2025-11-28 16:43:54,050 INFO ipython # Find the frappe_hr desktop icon by logo_url
+2025-11-28 16:43:54,050 INFO ipython name = frappe.db.get_value('Desktop Icon', {'logo_url': '/assets/hrms/images/frappe-hr-logo.svg'}, 'name')
+2025-11-28 16:43:54,050 INFO ipython if not name:
+    # Try by app and link
+    name = frappe.db.get_value('Desktop Icon', {'app': 'hrms', 'link': '/app/overview'}, 'name')
+2025-11-28 16:43:54,050 INFO ipython === session end ===
+2025-11-28 16:46:54,697 INFO ipython === bench console session ===
+2025-11-28 16:46:54,698 INFO ipython import frappe
+2025-11-28 16:46:54,698 INFO ipython # List all HRMS desktop icons
+2025-11-28 16:46:54,698 INFO ipython icons = frappe.get_all('Desktop Icon', filters={'app': 'hrms'}, fields=['name', 'label', 'logo_url'])
+2025-11-28 16:46:54,698 INFO ipython print('HRMS Desktop Icons:')
+2025-11-28 16:46:54,699 INFO ipython for icon in icons:
+    print(f"  Name: {icon['name']}, Label: {icon['label']}, Logo: {icon['logo_url']}")
+2025-11-28 16:46:54,699 INFO ipython # Find and update the frappe_hr icon
+2025-11-28 16:46:54,699 INFO ipython name = frappe.db.get_value('Desktop Icon', {'logo_url': '/assets/hrms/images/frappe-hr-logo.svg'}, 'name')
+2025-11-28 16:46:54,699 INFO ipython === session end ===
+2025-11-28 16:47:18,002 INFO ipython === bench console session ===
+2025-11-28 16:47:18,003 INFO ipython import frappe
+2025-11-28 16:47:18,003 INFO ipython # Delete 'Frappe HR' desktop icon
+2025-11-28 16:47:18,004 INFO ipython frappe.delete_doc('Desktop Icon', 'Frappe HR', force=1)
+2025-11-28 16:47:18,004 INFO ipython frappe.db.commit()
+2025-11-28 16:47:18,004 INFO ipython print('Deleted: Frappe HR')
+2025-11-28 16:47:18,004 INFO ipython # Ensure HRMS is correct
+2025-11-28 16:47:18,004 INFO ipython doc = frappe.get_doc('Desktop Icon', 'HRMS')
+2025-11-28 16:47:18,005 INFO ipython doc.label = 'HRMS'
+2025-11-28 16:47:18,005 INFO ipython doc.save()
+2025-11-28 16:47:18,005 INFO ipython frappe.db.commit()
+2025-11-28 16:47:18,005 INFO ipython print(f'Updated: {doc.name} with label HRMS')
+2025-11-28 16:47:18,006 INFO ipython === session end ===
+2025-11-28 16:55:54,444 INFO ipython === bench console session ===
+2025-11-28 16:55:54,444 INFO ipython import frappe
+2025-11-28 16:55:54,444 INFO ipython # Check if Frappe HR still exists
+2025-11-28 16:55:54,444 INFO ipython name = frappe.db.get_value('Desktop Icon', {'name': 'Frappe HR'}, 'name')
+2025-11-28 16:55:54,444 INFO ipython if name:
+    print(f'Frappe HR still exists! Deleting...')
+    frappe.delete_doc('Desktop Icon', 'Frappe HR', force=1)
+    frappe.db.commit()
+    print('Deleted')
+else:
+    print('Frappe HR not found in database')
+2025-11-28 16:55:54,444 INFO ipython # List all desktop icons with frappe-hr-logo
+2025-11-28 16:55:54,444 INFO ipython icons = frappe.get_all('Desktop Icon', filters={'logo_url': '/assets/hrms/images/frappe-hr-logo.svg'}, fields=['name', 'label'])
+2025-11-28 16:55:54,444 INFO ipython === session end ===
+2025-12-01 11:47:20,978 INFO ipython === bench console session ===
+2025-12-01 11:47:20,978 INFO ipython import frappe
+2025-12-01 11:47:20,978 INFO ipython frappe.init(site='localhost')
+2025-12-01 11:47:20,979 INFO ipython frappe.connect()
+2025-12-01 11:47:20,979 INFO ipython from frappe.utils import get_assets_json
+2025-12-01 11:47:20,979 INFO ipython assets = get_assets_json()
+2025-12-01 11:47:20,979 INFO ipython print('✓ assets.json generated')
+2025-12-01 11:47:20,979 INFO ipython === session end ===

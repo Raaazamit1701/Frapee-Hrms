@@ -1,0 +1,12 @@
+{
+  "db_name": "hrms_db",
+  "db_user": "hrms_user",
+  "db_password": "hrms_pass",
+  "db_type": "mariadb",
+  "db_host": "mariadb",
+  "db_port": 3306,
+  "encryption_key": "HGghrwb71GmXPX64epAA0obK92jgL5c6t310j9d3Tck=",
+  "user_type_doctype_limit": {
+    "employee_self_service": 40
+  }
+}

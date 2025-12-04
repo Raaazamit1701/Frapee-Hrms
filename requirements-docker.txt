@@ -1,0 +1,6 @@
+# Python dependencies for Docker environment
+# These are in addition to Frappe's requirements
+
+# File watching for reload-doc-watcher
+watchdog>=3.0.0
+

@@ -1,0 +1,262 @@
+services:
+  # Database
+  mariadb:
+    image: mariadb:10.6
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: hrms_db
+      MYSQL_USER: hrms_user
+      MYSQL_PASSWORD: hrms_pass
+      MYSQL_ROOT_HOST: '%'
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./mariadb.cnf:/etc/mysql/conf.d/custom.cnf:ro
+      - ./init-mariadb.sql:/docker-entrypoint-initdb.d/init-mariadb.sql:ro
+    ports:
+      - "3307:3306"
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-padmin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  # Redis Cache
+  redis-cache:
+    image: redis:7-alpine
+    volumes:
+      - redis_cache_data:/data
+      - ./config/redis_cache.conf:/usr/local/etc/redis/redis.conf:ro
+    ports:
+      - "13001:6379"
+    restart: unless-stopped
+    command: redis-server /usr/local/etc/redis/redis.conf
+
+  # Redis Queue
+  redis-queue:
+    image: redis:7-alpine
+    volumes:
+      - redis_queue_data:/data
+      - ./config/redis_queue.conf:/usr/local/etc/redis/redis.conf:ro
+    ports:
+      - "11001:6379"
+    restart: unless-stopped
+    command: redis-server /usr/local/etc/redis/redis.conf
+
+  # Redis SocketIO
+  redis-socketio:
+    image: redis:7-alpine
+    volumes:
+      - redis_socketio_data:/data
+    ports:
+      - "13002:6379"
+    restart: unless-stopped
+
+  # Frappe Backend
+  backend:
+    image: hrms_new-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - FRAPPE_SITE=hrms.local
+      - MYSQL_ROOT_PASSWORD=admin
+      - MYSQL_DATABASE=hrms_db
+      - MYSQL_USER=hrms_user
+      - MYSQL_PASSWORD=hrms_pass
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin}
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - sites_data:/workspace/frappe-bench/sites
+      - logs_data:/workspace/frappe-bench/logs
+      # Mount apps for hot-reloading
+      - ./apps/frappe:/workspace/frappe-bench/apps/frappe
+      - ./apps/erpnext:/workspace/frappe-bench/apps/erpnext
+      - ./apps/hrms:/workspace/frappe-bench/apps/hrms
+      # Override start.sh with updated version
+      - ./start.sh:/workspace/frappe-bench/start.sh
+    ports:
+      - "8000:8000"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+      redis-socketio:
+        condition: service_started
+    restart: unless-stopped
+    command: ["/workspace/frappe-bench/start.sh"]
+
+  # Background Scheduler
+  scheduler:
+    image: hrms_new-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - FRAPPE_SITE=hrms.local
+      - MYSQL_ROOT_PASSWORD=admin
+      - MYSQL_DATABASE=hrms_db
+      - MYSQL_USER=hrms_user
+      - MYSQL_PASSWORD=hrms_pass
+    volumes:
+      - sites_data:/workspace/frappe-bench/sites
+      - logs_data:/workspace/frappe-bench/logs
+      # Mount apps for hot-reloading
+      - ./apps/frappe:/workspace/frappe-bench/apps/frappe
+      - ./apps/erpnext:/workspace/frappe-bench/apps/erpnext
+      - ./apps/hrms:/workspace/frappe-bench/apps/hrms
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+    restart: unless-stopped
+    command: ["bash", "-c", "cd /workspace/frappe-bench && ls -la && exec bench schedule"]
+
+  # Background Worker
+  worker:
+    image: hrms_new-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - FRAPPE_SITE=hrms.local
+      - MYSQL_ROOT_PASSWORD=admin
+      - MYSQL_DATABASE=hrms_db
+      - MYSQL_USER=hrms_user
+      - MYSQL_PASSWORD=hrms_pass
+    volumes:
+      - sites_data:/workspace/frappe-bench/sites
+      - logs_data:/workspace/frappe-bench/logs
+      # Mount apps for hot-reloading
+      - ./apps/frappe:/workspace/frappe-bench/apps/frappe
+      - ./apps/erpnext:/workspace/frappe-bench/apps/erpnext
+      - ./apps/hrms:/workspace/frappe-bench/apps/hrms
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+    restart: unless-stopped
+    command: ["bash", "-c", "cd /workspace/frappe-bench && exec bench worker --queue default,short,long"]
+
+  # SocketIO Server
+  socketio:
+    image: hrms_new-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - FRAPPE_SITE=hrms.local
+      - MYSQL_ROOT_PASSWORD=admin
+      - MYSQL_DATABASE=hrms_db
+      - MYSQL_USER=hrms_user
+      - MYSQL_PASSWORD=hrms_pass
+    volumes:
+      - sites_data:/workspace/frappe-bench/sites
+      - logs_data:/workspace/frappe-bench/logs
+      # Mount apps for hot-reloading
+      - ./apps/frappe:/workspace/frappe-bench/apps/frappe
+      - ./apps/erpnext:/workspace/frappe-bench/apps/erpnext
+      - ./apps/hrms:/workspace/frappe-bench/apps/hrms
+    ports:
+      - "9000:9000"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+      redis-socketio:
+        condition: service_started
+    restart: unless-stopped
+    command: ["bash", "-c", "cd /workspace/frappe-bench && exec node apps/frappe/socketio.js"]
+
+  # Asset Watcher (for frontend hot-reloading)
+  watch:
+    image: hrms_new-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - FRAPPE_SITE=hrms.local
+      - MYSQL_ROOT_PASSWORD=admin
+      - MYSQL_DATABASE=hrms_db
+      - MYSQL_USER=hrms_user
+      - MYSQL_PASSWORD=hrms_pass
+    volumes:
+      - sites_data:/workspace/frappe-bench/sites
+      - logs_data:/workspace/frappe-bench/logs
+      # Mount apps for hot-reloading
+      - ./apps/frappe:/workspace/frappe-bench/apps/frappe
+      - ./apps/erpnext:/workspace/frappe-bench/apps/erpnext
+      - ./apps/hrms:/workspace/frappe-bench/apps/hrms
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+    restart: unless-stopped
+    command: ["bash", "-c", "cd /workspace/frappe-bench && exec bench watch"]
+
+  # JSON DocType Reload Watcher (for automatic reload-doc on JSON changes)
+  reload-watcher:
+    image: hrms_new-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - FRAPPE_SITE=hrms.local
+      - MYSQL_ROOT_PASSWORD=admin
+      - MYSQL_DATABASE=hrms_db
+      - MYSQL_USER=hrms_user
+      - MYSQL_PASSWORD=hrms_pass
+    volumes:
+      - sites_data:/workspace/frappe-bench/sites
+      - logs_data:/workspace/frappe-bench/logs
+      # Mount apps for hot-reloading
+      - ./apps/frappe:/workspace/frappe-bench/apps/frappe
+      - ./apps/erpnext:/workspace/frappe-bench/apps/erpnext
+      - ./apps/hrms:/workspace/frappe-bench/apps/hrms
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    restart: unless-stopped
+    command: ["bash", "-c", "cd /workspace/frappe-bench && exec python3 reload-doc-watcher.py"]
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - sites_data:/var/www/sites:ro
+      - ./apps/frappe:/workspace/frappe-bench/apps/frappe:ro
+      - ./apps/erpnext:/workspace/frappe-bench/apps/erpnext:ro
+      - ./apps/hrms:/workspace/frappe-bench/apps/hrms:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - backend
+      - socketio
+    restart: unless-stopped
+
+volumes:
+  mariadb_data:
+  redis_cache_data:
+  redis_queue_data:
+  redis_socketio_data:
+  sites_data:
+  logs_data:
